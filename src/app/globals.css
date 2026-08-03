@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Instrument-panel palette: cool ink neutrals, hairline structure, and a single
+ * accent that stays tenant-controlled. Neutrals are tinted toward blue so the
+ * tenant's `--primary` — whatever it is — reads as the only saturated thing on
+ * screen.
+ */
+@layer base {
+  :root {
+    --background: 210 25% 98%;
+    --foreground: 222 30% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 30% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 30% 11%;
+
+    /* Overridden at runtime from the tenant's branding — see ThemeSync. */
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 214 24% 95%;
+    --secondary-foreground: 222 26% 22%;
+
+    --muted: 214 24% 95%;
+    --muted-foreground: 216 13% 44%;
+
+    --accent: 199 89% 44%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 358 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 158 68% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 32 92% 46%;
+    --warning-foreground: 26 83% 12%;
+
+    --border: 214 22% 89%;
+    --input: 214 22% 87%;
+    --ring: 243 75% 59%;
+
+    --chart-1: 243 75% 59%;
+    --chart-2: 199 89% 44%;
+    --chart-3: 158 68% 40%;
+    --chart-4: 32 92% 50%;
+    --chart-5: 280 62% 58%;
+
+    /* Instrument extras */
+    --shadow: 222 40% 20%;
+    --grid: 214 22% 86%;
+    --rail-empty: 214 20% 90%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222 32% 6%;
+    --foreground: 210 22% 95%;
+
+    --card: 222 26% 9%;
+    --card-foreground: 210 22% 95%;
+
+    --popover: 222 26% 11%;
+    --popover-foreground: 210 22% 95%;
+
+    --primary: 243 78% 68%;
+    --primary-foreground: 222 32% 7%;
+
+    --secondary: 220 20% 15%;
+    --secondary-foreground: 210 22% 95%;
+
+    --muted: 220 20% 13%;
+    --muted-foreground: 217 13% 60%;
+
+    --accent: 199 86% 58%;
+    --accent-foreground: 222 32% 7%;
+
+    --destructive: 358 68% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 158 60% 46%;
+    --success-foreground: 222 32% 7%;
+
+    --warning: 34 92% 58%;
+    --warning-foreground: 26 83% 12%;
+
+    --border: 220 18% 17%;
+    --input: 220 18% 20%;
+    --ring: 243 78% 68%;
+
+    --chart-1: 243 78% 68%;
+    --chart-2: 199 86% 58%;
+    --chart-3: 158 60% 50%;
+    --chart-4: 34 92% 60%;
+    --chart-5: 280 66% 70%;
+
+    --shadow: 222 60% 2%;
+    --grid: 220 18% 15%;
+    --rail-empty: 220 18% 18%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1,
+      'ss01' 1;
+  }
+
+  /* Visible focus for keyboard users, invisible for mouse users. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    @apply bg-primary/25;
+  }
+
+  /* Figures never reflow while they animate. */
+  input,
+  td,
+  th {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /*
+   * The type thesis: every label is a mono micro-caps eyebrow, every figure is
+   * mono with tabular numerals. Columns of numbers line up, and counting
+   * animations can't shift the layout mid-flight.
+   */
+  .eyebrow {
+    @apply font-mono text-[10.5px] font-medium uppercase leading-none tracking-[0.16em] text-muted-foreground;
+  }
+
+  .metric {
+    @apply font-mono font-semibold tabular-nums tracking-[-0.02em];
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Blueprint backdrop for the workspace canvas — the panel the readouts sit on. */
+  .panel-grid {
+    background-color: hsl(var(--background));
+    background-image:
+      linear-gradient(to right, hsl(var(--grid) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--grid) / 0.55) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center top;
+  }
+
+  /* Thin, unobtrusive scrollbars inside scroll regions. */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Loading placeholder with a moving sheen rather than a flat pulse. */
+  .shimmer {
+    @apply relative overflow-hidden bg-muted;
+  }
+
+  .shimmer::after {
+    @apply absolute inset-0 -translate-x-full;
+    content: '';
+    background-image: linear-gradient(90deg, transparent, hsl(var(--background) / 0.7), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+
+  /* Hairline highlight along the top edge of a raised surface. */
+  .edge-light {
+    @apply relative;
+  }
+
+  .edge-light::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 h-px;
+    background-image: linear-gradient(
+      to right,
+      transparent,
+      hsl(var(--foreground) / 0.07) 20%,
+      hsl(var(--foreground) / 0.07) 80%,
+      transparent
+    );
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/*
+ * Motion is opt-in. Everything scripted goes through the shared reduced-motion
+ * gate in `lib/motion.ts`; this handles anything driven purely by CSS.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .shimmer::after {
+    display: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
